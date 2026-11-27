@@ -1,0 +1,146 @@
+ACCION Prestamos_Junio ES
+AMBIENTE
+    fecha = Registro
+        dia: 1..31
+        mes: 1..12
+        año: N(4)
+    Freg
+
+    prestam = Registro
+        Cod_gen: 1..5
+        cod_lib: N(8)
+        nro_inven: N(5)
+        tipo_prestamo: ("SALA", "DOM")
+        legajo: N(5)
+        fecha_prest: fecha
+        cant_dias: N(3)
+        importe: N(6,2)
+    Freg
+
+    libro = Registro
+        cod_lib: N(8)
+        titulo: AN(30)
+        autor: AN(30)
+        cant_ejem: N(3)
+        precio_rep: N(5,2)
+    Freg
+
+    salidas = Registro
+        cod_lib: N(8)
+        titulo: AN(30)
+        total_prest_dom: N(3)
+        importe_tot: N(7,2)
+    Freg
+
+    PRESTAMOS: Archivo secuencial de prestam ordenado por Cod_gen, cod_lib, nro_inven
+    LIBROS: Archivo indexado de libro por cod_lib
+    SALIDA: Archivo secuencial de salidas
+
+    reg_pres: prestam
+    lib: libro
+    sal: salidas
+
+    resg_gen: 1..5
+    resg_libro: N(8)
+    importe_ingresado: Real
+
+    lib_sala, lib_dom: Entero
+    lib_rec_sala, lib_rec_dom: Real
+    gen_sala, gen_dom: Entero
+    tot_recaudado: Real
+
+    PROCEDIMIENTO CORTE_LIBRO ES
+        ESCRIBIR("Género: ", resg_gen)
+        ESCRIBIR("Código de libro: ", resg_libro)
+        lib.cod_lib := resg_libro
+        LEER(LIBROS, lib)
+        ESCRIBIR("Título: ", lib.titulo)
+        ESCRIBIR("Total préstamos SALA: ", lib_sala)
+        ESCRIBIR("Total préstamos DOM: ", lib_dom)
+        ESCRIBIR("Importe total recaudado: ", lib_rec_dom + lib_rec_sala)
+
+        SI (lib_dom + lib_sala) >= 1 ENTONCES
+            sal.cod_lib := resg_libro
+            sal.titulo := lib.titulo
+            sal.total_prest_dom := lib_dom
+            sal.importe_tot := lib_rec_dom + lib_rec_sala
+            ESCRIBIR(SALIDA, sal)
+        FSI
+
+        SI importe_ingresado < (lib_rec_dom + lib_rec_sala) ENTONCES
+            ESCRIBIR("El libro ", lib.titulo, " del autor ", lib.autor,
+                     " generó una recaudación superior a ", importe_ingresado)
+        FSI
+
+        gen_sala := gen_sala + lib_rec_sala
+        gen_dom := gen_dom + lib_rec_dom
+
+        lib_rec_sala := 0
+        lib_rec_dom := 0
+        lib_sala := 0
+        lib_dom := 0
+
+        resg_libro := reg_pres.cod_lib
+    FPROCEDIMIENTO
+
+    PROCEDIMIENTO CORTE_GENERO ES
+        CORTE_LIBRO
+        ESCRIBIR("El género ", resg_gen, " recaudó un total de ", gen_dom,
+                 " en préstamos del tipo DOM, y un total de ", gen_sala,
+                 " en préstamos del tipo SALA")
+        tot_recaudado := tot_recaudado + gen_dom + gen_sala
+        gen_sala := 0
+        gen_dom := 0
+        resg_gen := reg_pres.Cod_gen
+    FPROCEDIMIENTO
+
+PROCESO
+    ABRIR E/ (PRESTAMOS)
+    ABRIR E/ (LIBROS)
+    ABRIR S/ (SALIDA)
+
+    ESCRIBIR("Ingrese un importe: ")
+    LEER(importe_ingresado)
+
+    LEER(PRESTAMOS, reg_pres)
+
+    resg_gen := reg_pres.Cod_gen
+    resg_libro := reg_pres.cod_lib
+
+    lib_rec_dom := 0
+    lib_rec_sala := 0
+    lib_dom := 0
+    lib_sala := 0
+    tot_recaudado := 0
+    gen_sala := 0
+    gen_dom := 0
+
+    MIENTRAS NFDA(PRESTAMOS) HACER
+        SI resg_gen <> reg_pres.Cod_gen ENTONCES
+            CORTE_GENERO
+        SINO
+            SI resg_libro <> reg_pres.cod_lib ENTONCES
+                CORTE_LIBRO
+            FSI
+        FSI
+
+        SI reg_pres.fecha_prest.mes = 6 ENTONCES
+            SI reg_pres.tipo_prestamo = "SALA" ENTONCES
+                lib_sala := lib_sala + 1
+                lib_rec_sala := lib_rec_sala + reg_pres.importe
+            SINO
+                lib_dom := lib_dom + 1
+                lib_rec_dom := lib_rec_dom + reg_pres.importe
+            FSI
+        FSI
+
+        LEER(PRESTAMOS, reg_pres)
+    FMIENTRAS
+
+    CORTE_GENERO
+    ESCRIBIR("El total general recaudado es de: ", tot_recaudado)
+
+    CERRAR(PRESTAMOS)
+    CERRAR(SALIDA)
+    CERRAR(LIBROS)
+FACCION

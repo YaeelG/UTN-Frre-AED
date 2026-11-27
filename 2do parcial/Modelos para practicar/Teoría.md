@@ -81,16 +81,24 @@ Version mejorada, con bandera:
 ``` 
 i := 1;
 hubo_cambio := VERDADERO;
+
 MIENTRAS (i<=n-1) Y (hubo_cambio) HACER
+
 	hubo_cambio := FALSO;
+
 	PARA j:=1 HASTA n-i HACER
+
 		SI v[j] > v[j+1] ENTONCES
+
 			aux := v[j];
 			v[j] := v[j+1];
 			v[j+1] := aux;
 			hubo_cambio := VERDADERO;
+
 		FIN_SI;
+
 	FIN_PARA;
+
 i := i+1;
 FIN_MIENTRAS;
 ``` 
@@ -109,15 +117,21 @@ Acion SELECCION (v: arreglo [1..n] de entero) ES;
 			pos_min := i;
 
 			PARA j:=i+1 HASTA n HACER
+
 				SI v[j] < v[pos_min] ENTONCES
+
 					pos_min := j;
+
 				FIN_SI;
+
 			FIN_PARA;
 
 			SI pos_min <> i ENTONCES
+
 				aux := v[i];
 				v[i] := v[pos_min];
 				v[pos_min] := aux;
+
 			FIN_SI;
 		FIN_PARA;
 FinAccion
@@ -134,6 +148,7 @@ Accion INSERCION (v: arreglo [1..n] de entero) ES;
 
 	Proceso
 		PARA i:=2 HASTA n HACER
+
 			aux := v[i];
 			j := i-1;
 
@@ -143,9 +158,11 @@ Accion INSERCION (v: arreglo [1..n] de entero) ES;
 			FIN_MIENTRAS;
 
 			v[j+1] := aux;
+
 		FIN_PARA;
 FinAccion.
 ``` 
+
 
 ## BÚSQUEDA
 
@@ -158,6 +175,7 @@ Accion BUSCAR_SECUENCIAL (v: arreglo [1..n] de entero) ES;
 	Ambiente
 		buscado, i: entero;
 	Proceso
+
 		LEER(buscado);
 
 		PARA i := 1 HASTA n HACER
@@ -165,6 +183,7 @@ Accion BUSCAR_SECUENCIAL (v: arreglo [1..n] de entero) ES;
 				Escribir("Encontrado en la posición: ", i);
 			FIN_SI;
 		FIN_PARA;
+
 FinAccion.
 ``` 
 
@@ -182,11 +201,13 @@ Accion BUSCAR_SECUENCIAL_ORDENADO (v: arreglo [1..n] de entero) ES;
 		LEER(buscado);
 
 		MIENTRAS (i<=n) Y (v[i]<buscado) HACER
+
 			SI (v[i]=buscado) ENTONCES
 				Escribir("Encontrado en la posición: ", i);
 			FIN_SI;
 			
 			i := i+1;
+
 		FIN_MIENTRAS;
 FinAccion.
 ``` 
@@ -198,6 +219,7 @@ Accion BUSCAR_CENTINELA (v: arreglo [1..n] de entero) ES;
 		buscado, i: entero;
 
 	Proceso
+
 		LEER(buscado);
 		i := 1;
 
@@ -207,9 +229,11 @@ Accion BUSCAR_CENTINELA (v: arreglo [1..n] de entero) ES;
 
 		SI v[i]=buscado ENTONCES
 			Escribir("Encontrado en la posición: ", i);
+
 		SI_NO
 			Escribir("No se encontró.");
 		FIN_SI;
+
 FinAccion.
 ``` 
 
@@ -229,6 +253,7 @@ Accion BUSCAR_CENTINELA (v: arreglo [1..n] de entero) ES;
 
 		SI v[i]=buscado ENTONCES
 			Escribir("Encontrado en la posición: ", i); 
+
 		SI_NO
 			Escribir("No se encontró.");
 		FIN_SI;

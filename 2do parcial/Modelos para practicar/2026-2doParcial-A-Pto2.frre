@@ -1,0 +1,75 @@
+ACCION RESUMEN_VENTAS_A (ComisionesProd: arreglo [1..30] de Real) ES
+AMBIENTE
+    Fecha = Registro
+        dia: 1..31
+        mes: 1..12
+        anio: N(4)
+    Freg
+
+    Venta = Registro
+        CodVendedor: 1..10
+        FechaVenta: Fecha
+        CodProducto: 1..30
+        Cantidad: Entero
+        Precio: Real
+    Freg
+
+    ArchVentas: archivo de Venta
+    RegVenta: Venta
+
+    VentasMes: arreglo [1..11, 1..31] de Real
+    ComisionesTotales: arreglo [1..30] de Real
+
+    i, j, mes_buscado, v, p: Entero
+    monto_venta, comision: Real
+
+PROCESO
+    ESCRIBIR("Ingrese el número de mes (1..12) a consultar: ")
+    LEER(mes_buscado)
+
+    Para i := 1 Hasta 11 Hacer
+        Para j := 1 Hasta 31 Hacer
+            VentasMes[i, j] := 0
+        Fpara
+    Fpara
+
+    Para p := 1 Hasta 30 Hacer
+        ComisionesTotales[p] := 0
+    Fpara
+
+    ABRIR E/ (ArchVentas)
+    LEER(ArchVentas, RegVenta)
+
+    Mientras NFDA(ArchVentas) Hacer
+        v := RegVenta.CodVendedor
+        p := RegVenta.CodProducto
+        monto_venta := RegVenta.Cantidad * RegVenta.Precio
+        comision := monto_venta * (ComisionesProd[p] / 100)
+
+        ComisionesTotales[p] := ComisionesTotales[p] + comision
+
+        Si RegVenta.FechaVenta.mes = mes_buscado Entonces
+            VentasMes[v, p] := VentasMes[v, p] + monto_venta
+            VentasMes[v, 31] := VentasMes[v, 31] + monto_venta
+            VentasMes[11, p] := VentasMes[11, p] + monto_venta
+            VentasMes[11, 31] := VentasMes[11, 31] + monto_venta
+        Fsi
+
+        LEER(ArchVentas, RegVenta)
+    Fmientras
+
+    ESCRIBIR("Detalle de Ventas del Mes: ", mes_buscado)
+    Para i := 1 Hasta 10 Hacer
+        Para j := 1 Hasta 30 Hacer
+            ESCRIBIR("Vendedor ", i, " | Producto ", j, ": $", VentasMes[i, j])
+        Fpara
+        ESCRIBIR("Total acumulado por el Vendedor ", i, ": $", VentasMes[i, 31])
+    Fpara
+
+    ESCRIBIR("Comisiones Totales Pagadas por Producto")
+    Para p := 1 Hasta 30 Hacer
+        ESCRIBIR("El Producto ", p, " generó comisiones por: $", ComisionesTotales[p])
+    Fpara
+
+    CERRAR(ArchVentas)
+FACCION

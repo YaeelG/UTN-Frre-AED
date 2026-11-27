@@ -1,0 +1,75 @@
+ACCION RESUMEN_VENTAS_B (ComisionesVend: arreglo [1..10] de Real) ES
+AMBIENTE
+    Fecha = Registro
+        dia: 1..31
+        mes: 1..12
+        anio: N(4)
+    Freg
+
+    Venta = Registro
+        CodVendedor: 1..10
+        FechaVenta: Fecha
+        CodProducto: 1..30
+        Cantidad: Entero
+        Precio: Real
+    Freg
+
+    ArchVentas: archivo de Venta
+    RegVenta: Venta
+
+    // Filas 1..10: vendedores; fila 11: totales por mes.
+    // Columnas 1..6: meses del 1º semestre; columna 7: totales por vendedor.
+    VentasMes: arreglo [1..11, 1..7] de Real
+
+    i, j, prod_buscado, v, m: Entero
+    monto_venta, comision: Real
+
+PROCESO
+    ESCRIBIR("Ingrese el cód del producto de (1..30) a consultar: ")
+    LEER(prod_buscado)
+
+    Para i := 1 Hasta 11 Hacer
+        Para j := 1 Hasta 7 Hacer
+            VentasMes[i, j] := 0
+        Fpara
+    Fpara
+
+    ABRIR E/ (ArchVentas)
+    LEER(ArchVentas, RegVenta)
+
+    Mientras NFDA(ArchVentas) Hacer
+        Si RegVenta.CodProducto = prod_buscado Entonces
+            v := RegVenta.CodVendedor
+            m := RegVenta.FechaVenta.mes
+            monto_venta := RegVenta.Cantidad * RegVenta.Precio
+
+            VentasMes[v, m] := VentasMes[v, m] + monto_venta
+            VentasMes[v, 7] := VentasMes[v, 7] + monto_venta
+            VentasMes[11, m] := VentasMes[11, m] + monto_venta
+            VentasMes[11, 7] := VentasMes[11, 7] + monto_venta
+        Fsi
+
+        LEER(ArchVentas, RegVenta)
+    Fmientras
+
+    ESCRIBIR("Ventas Totales del Producto: ", prod_buscado)
+    ESCRIBIR("Vendedor / Mes1 / Mes2 / Mes3 / Mes4 / Mes5 / Mes6 / Totales x Vendedor")
+    Para i := 1 Hasta 11 Hacer
+        Si i < 11 Entonces
+            ESCRIBIR("Vendedor ", i)
+        Sino
+            ESCRIBIR("Totales x Mes")
+        Fsi
+        Para j := 1 Hasta 7 Hacer
+            ESCRIBIR(VentasMes[i, j])
+        Fpara
+    Fpara
+
+    ESCRIBIR("Comisiones Totales Pagadas")
+    Para i := 1 Hasta 10 Hacer
+        comision := VentasMes[i, 7] * (ComisionesVend[i] / 100)
+        ESCRIBIR("Vendedor ", i, " cobró: $", comision)
+    Fpara
+
+    CERRAR(ArchVentas)
+FACCION
