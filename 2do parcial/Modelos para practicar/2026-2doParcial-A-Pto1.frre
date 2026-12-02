@@ -1,75 +1,151 @@
+//! Ejercicio 2 parcial - 2026 - com c - Tema A
+// 21/10/2026 (clase)
+//Le pedí a la IA que complete lo quue faltaba en las fotos que saqué, talvez halla detalles incorrectos, pero a mi criterio parece estar bien.
+/*
+    Ejercicio N° 1
+
+    Una empresa que gestiona suscripciones a distintas plataformas de streaming necesita actualizar mensualmente la información de sus clientes y obtener métricas sobre la recaudación. Para ello dispone de la siguiente información:
+
+    SUSCRIPTORES: 
+        archivo secuencial, ordenado ascendentemente por la clave compuesta (NroCliente, CodPlataforma).
+        
+        - NroCliente: número entero que identifica al cliente.
+        - CodPlataforma: código de la plataforma, de 1 a 4.
+        - CategoriaCliente: código de categoría, de 1 a 3.
+        - SaldoAdeudado: importe que el cliente adeuda.
+        - Fecha_Baja: fecha en la que se produjo la baja. Para suscripciones activas este campo contiene un valor nulo.
+
+        Un cliente puede tener suscripciones en distintas plataformas.
+
+    NOVEDADES_PAGOS: 
+        archivo secuencial, ordenado ascendentemente por la misma clave compuesta (NroCliente, CodPlataforma).
+        Para una misma clave (NroCliente, CodPlataforma) puede existir cero, una o más de una novedad en el archivo NOVEDADES_PAGOS durante el mes.
+
+        Cada registro contiene:
+        - NroCliente
+        - CodPlataforma
+        - CategoriaCliente
+        - Importe
+        - CodNovedad (1 -> Alta de suscripción, 2 -> Pago realizado por el cliente, 3 -> Baja de suscripción)
+        - FechaNovedad
+
+    PLATAFORMAS: 
+        archivo indexado cuya clave es CodPlataforma.
+
+        - CodPlataforma (1..4)
+        - NombrePlataforma
+        - CuotaMensual
+        
+
+    Se pide desarrollar un algoritmo que permita:
+    
+        1. Procesar el archivo NOVEDADES_PAGOS y actualizar el archivo SUSCRIPTORES.
+        Para una novedad de alta, inicializar el SaldoAdeudado con la CuotaMensual correspondiente a la plataforma y a la categoría del cliente (cat 1: cuota base, cat 2: cuota+10%, cat 3, cuota+20%) y Fecha_Baja debe quedar con valor nulo, indicando que la suscripción se encuentra activa.
+        Para una novedad de Pago descontar el importe abonado del campo SaldoAdeudado.
+        Para una novedad de Baja, registrar en Fecha_Baja la fecha de la novedad.
+
+        2. Al finalizar el procesamiento, informar por pantalla:
+            a) Cantidad total de suscripciones activas existentes.
+            b) Cantidad de altas realizadas durante el mes.
+            c) Porcentaje de altas sobre el total de suscripciones activas.
+
+*/
+
 ACCION Actualizacion_Suscriptores ES
 AMBIENTE
     Fecha = Registro
         AA: N(4)
         MM: 1..12
         DD: 1..31
-    Freg
+    Fin_registro
 
-    Clave_Reg = Registro
-        NroCliente: N(8)
-        CodPlataforma: 1..4
-    Freg
+    Clave_Reg
 
+    //Archivo sec Clientes
     Clientes = Registro
-        Clave: Clave_Reg
+        Clave = Registro
+            NroCliente: N(8)
+            CodPlataforma: 1..4
+        Fin_registro
         CategoriaCliente: 1..3
         SaldoAdeudado: Real
         Fecha_Baja: Fecha
-    Freg
+    Fin_registro
 
+    Suscriptores, Salida: Archivo secuencial de Clientes ordenado por Clave
+    Reg_sus, aux, reg_sal: Clientes
+
+    //Archivo sec Novedades
     NOVEDADES_PAGOS = Registro
-        Clave: Clave_Reg
+        Clave = Registro
+            NroCliente: N(8)
+            CodPlataforma: 1..4
+        Fin_registro
         CategoriaCliente: 1..3
         Importe: Real
         CodNovedad: 1..3     // 1: Alta, 2: Pago, 3: Baja
         FechaNovedad: Fecha
-    Freg
+    Fin_registro
 
+    NOVEDADES: Archivo secuencial de NOVEDADES_PAGOS ordenado por Clave
+    Reg_nov: NOVEDADES_PAGOS
+
+    //Archivo index Plataformas
     PLAT = Registro
         CodPlataforma: 1..4
         NombrePlataforma: AN(30)
         CuotaMensual: Real
-    Freg
-
-    Suscriptores, Salida: Archivo secuencial de Clientes ordenado por Clave
-    NOVEDADES: Archivo secuencial de NOVEDADES_PAGOS ordenado por Clave
+    Fin_registro
+ 
     PLATAFORMAS: Archivo indexado de PLAT por CodPlataforma
-
-    Reg_sus, aux, reg_sal: Clientes
-    Reg_nov: NOVEDADES_PAGOS
     Reg_plat: PLAT
 
+    //Variables
     cont_activas, cont_altas: Entero
     porc_altas: Real
-    High_Value = 99999999
+    //HV = 99999999   Creo que en realidad no la definimos, tomamos como que ya esta intgrado en el sistema "High Value"
 
-    PROCEDIMIENTO Leer_Suscriptores ES
+    //--SUBACCIONES ---------------------------------------------
+    PROCEDIMIENTO Leer_Suscriptores ES      //Leer_MAE
         LEER(Suscriptores, Reg_sus)
+
         Si FDA(Suscriptores) Entonces
-            Reg_sus.Clave.NroCliente := High_Value
-            Reg_sus.Clave.CodPlataforma := High_Value
-        Fsi
-    FPROCEDIMIENTO
+            Reg_sus.Clave.NroCliente := HV
+            Reg_sus.Clave.CodPlataforma := HV
+        Fin_si
+    Fin_Procedimiento
 
-    PROCEDIMIENTO Leer_Novedades ES
+    PROCEDIMIENTO Leer_Novedades ES      //Leer_MOV
         LEER(NOVEDADES, Reg_nov)
-        Si FDA(NOVEDADES) Entonces
-            Reg_nov.Clave.NroCliente := High_Value
-            Reg_nov.Clave.CodPlataforma := High_Value
-        Fsi
-    FPROCEDIMIENTO
 
-    PROCEDIMIENTO Proceso_Movim ES
-        Según Reg_nov.CodNovedad Hacer
-            1:
-                ESCRIBIR("Error: no se puede realizar Alta sobre suscripción existente")
-            2:
-                aux.SaldoAdeudado := aux.SaldoAdeudado - Reg_nov.Importe
-            3:
-                aux.Fecha_Baja := Reg_nov.FechaNovedad
-        Fsún
-    FPROCEDIMIENTO
+        Si FDA(NOVEDADES) Entonces
+            Reg_nov.Clave.NroCliente := HV
+            Reg_nov.Clave.CodPlataforma := HV
+        Fin_si
+    Fin_Procedimiento
+
+    PROCEDIMIENTO Proceso_Movim ES      //Proceso_Movim
+        Si Reg_nov.CodNovedad = 3 Entonces
+        //Baja: eliminación lógica, se registra la fecha de baja en el campo correspondiente
+        aux.Fecha_Baja := Reg_nov.FechaNovedad
+        Sino
+            Si Reg_nov.CodNovedad = 2 Entonces
+                //Pago: se descuenta el importe abonado del saldo adeudado
+                aux.SaldoAdeudado := aux.SaldoAdeudado - Reg_nov.importe
+            Sino
+                //Si llega un Alta (1) sobre una clave ya existente en el maestro
+                Escribir("Error: no se puede realizar Alta sobre suscripción existente")
+            Fin_si
+        Fin_si
+
+        /* 
+        Segun Reg_nov.CodNovedad Hacer
+            1: ESCRIBIR("Error: no se puede realizar Alta sobre suscripción existente")
+            2: aux.SaldoAdeudado := aux.SaldoAdeudado - Reg_nov.Importe
+            3: aux.Fecha_Baja := Reg_nov.FechaNovedad
+        Fin_segun
+        */
+    Fin_Procedimiento
 
 PROCESO
     ABRIR E/ (Suscriptores)
@@ -80,35 +156,49 @@ PROCESO
     cont_activas := 0
     cont_altas := 0
 
-    Leer_Suscriptores
-    Leer_Novedades
+    Leer_Suscriptores()
+    Leer_Novedades()
 
-    MIENTRAS (Reg_sus.Clave.NroCliente <> High_Value) o (Reg_nov.Clave.NroCliente <> High_Value) HACER
+    MIENTRAS (Reg_sus.Clave.NroCliente <> HV) o (Reg_nov.Clave.NroCliente <> HV) HACER
         SI (Reg_sus.Clave.NroCliente < Reg_nov.Clave.NroCliente) o
-           ((Reg_sus.Clave.NroCliente = Reg_nov.Clave.NroCliente) y (Reg_sus.Clave.CodPlataforma < Reg_nov.Clave.CodPlataforma)) ENTONCES
-            // Maestro sin movimiento
+           ((Reg_sus.Clave.NroCliente = Reg_nov.Clave.NroCliente) y 
+           (Reg_sus.Clave.CodPlataforma < Reg_nov.Clave.CodPlataforma)) ENTONCES
+            //Maestro sin movimiento
+
             reg_sal := Reg_sus
+            
             SI reg_sal.Fecha_Baja.AA = 0 ENTONCES
                 cont_activas := cont_activas + 1
-            FSI
+            Fin_si
+
             ESCRIBIR(Salida, reg_sal)
-            Leer_Suscriptores
+            Leer_Suscriptores()
+
         SINO
-            SI (Reg_sus.Clave.NroCliente = Reg_nov.Clave.NroCliente) y (Reg_sus.Clave.CodPlataforma = Reg_nov.Clave.CodPlataforma) ENTONCES
-                // Coinciden las claves: lote de novedades sobre maestro existente
+            SI (Reg_sus.Clave.NroCliente = Reg_nov.Clave.NroCliente) y 
+            (Reg_sus.Clave.CodPlataforma = Reg_nov.Clave.CodPlataforma) ENTONCES
+                //Coinciden las claves: lote de novedades sobre maestro existente
+
                 aux := Reg_sus
-                MIENTRAS (Reg_nov.Clave.NroCliente = aux.Clave.NroCliente) y (Reg_nov.Clave.CodPlataforma = aux.Clave.CodPlataforma) HACER
-                    Proceso_Movim
-                    Leer_Novedades
-                FMIENTRAS
+                
+                MIENTRAS (Reg_nov.Clave.NroCliente = aux.Clave.NroCliente) y 
+                (Reg_nov.Clave.CodPlataforma = aux.Clave.CodPlataforma) HACER
+                    Proceso_Movim()
+                    Leer_Novedades()
+                Fin_mientras
+
                 reg_sal := aux
+
                 SI reg_sal.Fecha_Baja.AA = 0 ENTONCES
                     cont_activas := cont_activas + 1
-                FSI
+                Fin_si
+
                 ESCRIBIR(Salida, reg_sal)
-                Leer_Suscriptores
+                Leer_Suscriptores()
+
             SINO
-                // Movimiento sin maestro: alta inicial y posibles novedades posteriores de la misma clave
+                //Movimiento sin maestro: alta inicial y posibles novedades posteriores de la misma clave
+
                 aux.Clave := Reg_nov.Clave
                 aux.CategoriaCliente := Reg_nov.CategoriaCliente
                 aux.Fecha_Baja.AA := 0
@@ -118,44 +208,51 @@ PROCESO
                 SI Reg_nov.CodNovedad = 1 ENTONCES
                     Reg_plat.CodPlataforma := Reg_nov.Clave.CodPlataforma
                     LEER(PLATAFORMAS, Reg_plat)
-                    Según aux.CategoriaCliente Hacer
+
+                    Segun aux.CategoriaCliente Hacer
                         1: aux.SaldoAdeudado := Reg_plat.CuotaMensual
                         2: aux.SaldoAdeudado := Reg_plat.CuotaMensual * 1.10
                         3: aux.SaldoAdeudado := Reg_plat.CuotaMensual * 1.20
-                    Fsún
+                    Fin_segun
+
                     cont_altas := cont_altas + 1
+
                 SINO
                     aux.SaldoAdeudado := 0
                     ESCRIBIR("Error: primera novedad sin Alta")
-                FSI
+                Fin_si
 
-                Leer_Novedades
-                MIENTRAS (Reg_nov.Clave.NroCliente = aux.Clave.NroCliente) y (Reg_nov.Clave.CodPlataforma = aux.Clave.CodPlataforma) HACER
+                Leer_Novedades()
+
+                MIENTRAS (Reg_nov.Clave.NroCliente = aux.Clave.NroCliente) y 
+                (Reg_nov.Clave.CodPlataforma = aux.Clave.CodPlataforma) HACER
                     Proceso_Movim
-                    Leer_Novedades
-                FMIENTRAS
+                    Leer_Novedades()
+                Fin_mientras
 
                 reg_sal := aux
                 SI reg_sal.Fecha_Baja.AA = 0 ENTONCES
                     cont_activas := cont_activas + 1
-                FSI
+                Fin_si
                 ESCRIBIR(Salida, reg_sal)
-            FSI
-        FSI
-    FMIENTRAS
+            Fin_si
+        Fin_si
+    Fin_mientras
+
 
     SI cont_activas > 0 ENTONCES
         porc_altas := (cont_altas / cont_activas) * 100
     SINO
         porc_altas := 0
-    FSI
+    Fin_si
 
     ESCRIBIR("Cantidad total de suscripciones activas: ", cont_activas)
     ESCRIBIR("Cantidad de altas realizadas durante el mes: ", cont_altas)
     ESCRIBIR("Porcentaje de altas sobre total de suscripciones activas: ", porc_altas, "%")
 
+
     CERRAR(Suscriptores)
     CERRAR(Salida)
     CERRAR(NOVEDADES)
     CERRAR(PLATAFORMAS)
-FACCION
+Fin_ACCION

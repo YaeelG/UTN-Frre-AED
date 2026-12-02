@@ -1,10 +1,36 @@
+//! Ejercicio 2 parcial - 2026 - com c - Tema A
+// 21/10/2026 (clase)
+//Le pedí a la IA que complete lo quue faltaba en las fotos que saqué, talvez halla detalles incorrectos, pero a mi criterio parece estar bien.
+
+
+/*
+    Ejercicio N° 2
+
+    La empresa "LAS 3B" le ha solicitado a Ud. que desarrolle un algoritmo que muestre un resumen de los datos de VENTAS de sus VENDEDORES.
+    
+    Para ello dispone de un archivo secuencial que contiene las ventas del 1º semestre:
+    VENTAS (sin orden)
+        CodVendedor (1..10) | Fecha (dd/mm/aaaa) | CodProducto (1..30) | Cantidad | Precio
+
+    Y del arreglo COMISIONES_PRODUCTOS
+        CodProducto (1..30) | Comision (%)
+
+
+    Se solicita:
+
+        1. Mostrar en detalle los montos totales de ventas por VENDEDOR y PRODUCTO para un mes en particular que debe ser ingresado por el usuario.
+
+        2. Mostrar las comisiones totales pagadas por cada producto.
+
+*/
+
 ACCION RESUMEN_VENTAS_A (ComisionesProd: arreglo [1..30] de Real) ES
 AMBIENTE
     Fecha = Registro
         dia: 1..31
         mes: 1..12
         anio: N(4)
-    Freg
+    Fin_registro
 
     Venta = Registro
         CodVendedor: 1..10
@@ -12,7 +38,7 @@ AMBIENTE
         CodProducto: 1..30
         Cantidad: Entero
         Precio: Real
-    Freg
+    Fin_registro
 
     ArchVentas: archivo de Venta
     RegVenta: Venta
@@ -30,15 +56,20 @@ PROCESO
     Para i := 1 Hasta 11 Hacer
         Para j := 1 Hasta 31 Hacer
             VentasMes[i, j] := 0
-        Fpara
-    Fpara
+        Fin_para
+    Fin_para
 
     Para p := 1 Hasta 30 Hacer
         ComisionesTotales[p] := 0
-    Fpara
+    Fin_para
 
     ABRIR E/ (ArchVentas)
     LEER(ArchVentas, RegVenta)
+
+    /* 
+    "2. Mostrar las comisiones totales pagadas por cada producto."
+    
+    * El siguiente bloque cuenta todas todas las comisiones pagadas:
 
     Mientras NFDA(ArchVentas) Hacer
         v := RegVenta.CodVendedor
@@ -46,30 +77,55 @@ PROCESO
         monto_venta := RegVenta.Cantidad * RegVenta.Precio
         comision := monto_venta * (ComisionesProd[p] / 100)
 
+        //Calcular y acumular comisiones de TODOS los meses por producto
         ComisionesTotales[p] := ComisionesTotales[p] + comision
 
+        //Actualizar la matriz SOLO si la venta ocurrió en el mes buscado por el usuario
         Si RegVenta.FechaVenta.mes = mes_buscado Entonces
             VentasMes[v, p] := VentasMes[v, p] + monto_venta
             VentasMes[v, 31] := VentasMes[v, 31] + monto_venta
             VentasMes[11, p] := VentasMes[11, p] + monto_venta
             VentasMes[11, 31] := VentasMes[11, 31] + monto_venta
-        Fsi
+        Fin_Si
 
-        LEER(ArchVentas, RegVenta)
-    Fmientras
+        Leer(ArchVentas, RegVenta)
+    Fin_Mientras
+
+
+    * El Siguiente bloque cuenta solo las comisiones del mes ingresado por el usuario:
+    */
+    Mientras NFDA(ArchVentas) Hacer
+        Si RegVenta.FechaVenta.mes = mes_buscado Entonces
+            v := RegVenta.CodVendedor
+            p := RegVenta.CodProducto
+
+            monto_venta := RegVenta.Cantidad * RegVenta.Precio
+            comision := monto_venta * (ComisionesProd[p] / 100)
+
+            ComisionesTotales[p] := ComisionesTotales[p] + comision
+
+            VentasMes[v, p] := VentasMes[v, p] + monto_venta
+            VentasMes[v, 31] := VentasMes[v, 31] + monto_venta
+            VentasMes[11, p] := VentasMes[11, p] + monto_venta
+            VentasMes[11, 31] := VentasMes[11, 31] + monto_venta
+        Fin_Si
+
+        Leer(ArchVentas, RegVenta)
+    Fin_Mientras
+
 
     ESCRIBIR("Detalle de Ventas del Mes: ", mes_buscado)
     Para i := 1 Hasta 10 Hacer
         Para j := 1 Hasta 30 Hacer
             ESCRIBIR("Vendedor ", i, " | Producto ", j, ": $", VentasMes[i, j])
-        Fpara
+        Fin_para
         ESCRIBIR("Total acumulado por el Vendedor ", i, ": $", VentasMes[i, 31])
-    Fpara
+    Fin_para
 
     ESCRIBIR("Comisiones Totales Pagadas por Producto")
     Para p := 1 Hasta 30 Hacer
         ESCRIBIR("El Producto ", p, " generó comisiones por: $", ComisionesTotales[p])
-    Fpara
+    Fin_para
 
     CERRAR(ArchVentas)
-FACCION
+Fin_ACCION

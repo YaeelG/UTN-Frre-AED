@@ -1,3 +1,10 @@
+//! Ejercicio 2 parcial - 2026 - com c - Tema B
+// 21/10/2026 (clase)
+
+/*
+    No tengo el enunciado
+*/
+
 ACCION RESUMEN_VENTAS_B (ComisionesVend: arreglo [1..10] de Real) ES
 AMBIENTE
     Fecha = Registro
@@ -31,8 +38,8 @@ PROCESO
     Para i := 1 Hasta 11 Hacer
         Para j := 1 Hasta 7 Hacer
             VentasMes[i, j] := 0
-        Fpara
-    Fpara
+        Fin_Para
+    Fin_Para
 
     ABRIR E/ (ArchVentas)
     LEER(ArchVentas, RegVenta)
@@ -47,29 +54,32 @@ PROCESO
             VentasMes[v, 7] := VentasMes[v, 7] + monto_venta
             VentasMes[11, m] := VentasMes[11, m] + monto_venta
             VentasMes[11, 7] := VentasMes[11, 7] + monto_venta
-        Fsi
+        Fin_Si
 
         LEER(ArchVentas, RegVenta)
-    Fmientras
+    Fin_Mientras
 
     ESCRIBIR("Ventas Totales del Producto: ", prod_buscado)
     ESCRIBIR("Vendedor / Mes1 / Mes2 / Mes3 / Mes4 / Mes5 / Mes6 / Totales x Vendedor")
+    
     Para i := 1 Hasta 11 Hacer
         Si i < 11 Entonces
             ESCRIBIR("Vendedor ", i)
         Sino
             ESCRIBIR("Totales x Mes")
-        Fsi
+        Fin_Si
+
         Para j := 1 Hasta 7 Hacer
             ESCRIBIR(VentasMes[i, j])
-        Fpara
-    Fpara
+        Fin_Para
+    Fin_Para
 
     ESCRIBIR("Comisiones Totales Pagadas")
+
     Para i := 1 Hasta 10 Hacer
         comision := VentasMes[i, 7] * (ComisionesVend[i] / 100)
         ESCRIBIR("Vendedor ", i, " cobró: $", comision)
-    Fpara
+    Fin_Para
 
     CERRAR(ArchVentas)
-FACCION
+Fin_ACCION

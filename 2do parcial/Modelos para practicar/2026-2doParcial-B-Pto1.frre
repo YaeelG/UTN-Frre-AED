@@ -1,3 +1,12 @@
+//! Ejercicio 2 parcial - 2026 - com c - Tema B
+// 21/10/2026 (clase)
+//Le pedí a la IA que complete lo quue faltaba en las fotos que saqué, talvez halla detalles incorrectos, pero a mi criterio parece estar bien.
+
+/*
+    Ejercicio N° 1
+    No tengo el enunciado
+*/
+
 ACCION Prestamos_Junio ES
 AMBIENTE
     fecha = Registro
@@ -54,6 +63,7 @@ AMBIENTE
         ESCRIBIR("Código de libro: ", resg_libro)
         lib.cod_lib := resg_libro
         LEER(LIBROS, lib)
+
         ESCRIBIR("Título: ", lib.titulo)
         ESCRIBIR("Total préstamos SALA: ", lib_sala)
         ESCRIBIR("Total préstamos DOM: ", lib_dom)
@@ -65,12 +75,12 @@ AMBIENTE
             sal.total_prest_dom := lib_dom
             sal.importe_tot := lib_rec_dom + lib_rec_sala
             ESCRIBIR(SALIDA, sal)
-        FSI
+        Fin_si
 
         SI importe_ingresado < (lib_rec_dom + lib_rec_sala) ENTONCES
             ESCRIBIR("El libro ", lib.titulo, " del autor ", lib.autor,
                      " generó una recaudación superior a ", importe_ingresado)
-        FSI
+        Fin_si
 
         gen_sala := gen_sala + lib_rec_sala
         gen_dom := gen_dom + lib_rec_dom
@@ -81,10 +91,10 @@ AMBIENTE
         lib_dom := 0
 
         resg_libro := reg_pres.cod_lib
-    FPROCEDIMIENTO
+    Fin_Procedimiento
 
     PROCEDIMIENTO CORTE_GENERO ES
-        CORTE_LIBRO
+        CORTE_LIBRO()
         ESCRIBIR("El género ", resg_gen, " recaudó un total de ", gen_dom,
                  " en préstamos del tipo DOM, y un total de ", gen_sala,
                  " en préstamos del tipo SALA")
@@ -92,7 +102,7 @@ AMBIENTE
         gen_sala := 0
         gen_dom := 0
         resg_gen := reg_pres.Cod_gen
-    FPROCEDIMIENTO
+    Fin_Procedimiento
 
 PROCESO
     ABRIR E/ (PRESTAMOS)
@@ -117,12 +127,12 @@ PROCESO
 
     MIENTRAS NFDA(PRESTAMOS) HACER
         SI resg_gen <> reg_pres.Cod_gen ENTONCES
-            CORTE_GENERO
+            CORTE_GENERO()
         SINO
             SI resg_libro <> reg_pres.cod_lib ENTONCES
-                CORTE_LIBRO
-            FSI
-        FSI
+                CORTE_LIBRO()
+            Fin_si
+        Fin_si
 
         SI reg_pres.fecha_prest.mes = 6 ENTONCES
             SI reg_pres.tipo_prestamo = "SALA" ENTONCES
@@ -131,13 +141,13 @@ PROCESO
             SINO
                 lib_dom := lib_dom + 1
                 lib_rec_dom := lib_rec_dom + reg_pres.importe
-            FSI
-        FSI
+            Fin_si
+        Fin_si
 
         LEER(PRESTAMOS, reg_pres)
-    FMIENTRAS
+    Fin_Mientras
 
-    CORTE_GENERO
+    CORTE_GENERO()
     ESCRIBIR("El total general recaudado es de: ", tot_recaudado)
 
     CERRAR(PRESTAMOS)
